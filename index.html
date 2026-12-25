@@ -4,302 +4,328 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>BIG DRAMA VIP</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://telegram.org"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background-color: #121212; color: #ffffff; padding-bottom: 75px; overflow-x: hidden; }
-    
-    /* Layar Kunci VIP Penuh */
-    .vip-lock-screen { display: none; position: fixed; inset: 0; background: #0f1016; z-index: 999; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
-    .vip-lock-screen.show { display: flex; }
-    .lock-icon { font-size: 54px; margin-bottom: 16px; }
-    .lock-title { font-size: 20px; font-weight: 800; color: #fbbf24; margin-bottom: 10px; }
-    .lock-desc { font-size: 14px; color: #cbd5e1; line-height: 1.5; margin-bottom: 18px; max-width: 320px; }
-    .id-box { background: #1e202c; border: 1px dashed #475569; padding: 10px 16px; border-radius: 8px; font-size: 13px; color: #f8fafc; margin-bottom: 20px; }
-    .btn-vip-buy { background: linear-gradient(45deg, #f59e0b, #d97706); color: #000; border: none; padding: 14px 24px; border-radius: 10px; font-size: 15px; font-weight: 800; width: 100%; max-width: 300px; cursor: pointer; margin-bottom: 10px; }
-    .btn-reload { background: #272a3a; color: #fff; border: none; padding: 12px 24px; border-radius: 10px; font-size: 13px; font-weight: 600; width: 100%; max-width: 300px; cursor: pointer; }
+    :root {
+      --bg-main: #090a0f;
+      --bg-card: #141622;
+      --bg-glass: rgba(24, 27, 40, 0.75);
+      --gold-grad: linear-gradient(135deg, #fde047 0%, #f59e0b 50%, #d97706 100%);
+      --blue-grad: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-main); color: #ffffff; padding-bottom: 82px; overflow-x: hidden; }
 
-    /* Katalog Utama */
-    .section { padding: 14px 12px 4px 12px; }
-    .section-title { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #f5f5f5; }
-    .carousel { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+    /* ================= 1. LAYAR KUNCI VIP PREMIUM ================= */
+    .vip-gate {
+      display: none; position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at 50% 15%, rgba(245, 158, 11, 0.22) 0%, #090a0f 65%);
+      flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center;
+    }
+    .vip-gate.show { display: flex; animation: fadeIn 0.4s ease; }
+    
+    .brand-pill {
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fbbf24; font-size: 11px; font-weight: 800; letter-spacing: 1.5px;
+      padding: 6px 14px; border-radius: 99px; margin-bottom: 20px; text-transform: uppercase;
+    }
+    .crown-glow {
+      width: 76px; height: 76px; border-radius: 24px;
+      background: linear-gradient(145deg, #1e202e, #12131c);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 12px 35px rgba(245, 158, 11, 0.25);
+      display: flex; align-items: center; justify-content: center; font-size: 38px; margin-bottom: 18px;
+    }
+    .gate-title {
+      font-size: 23px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px;
+      background: linear-gradient(to right, #ffffff, #fde68a); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .gate-sub { font-size: 13.5px; color: var(--text-muted); line-height: 1.55; max-width: 310px; margin-bottom: 20px; }
+
+    .perks-card {
+      width: 100%; max-width: 320px; background: var(--bg-glass); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px 16px;
+      text-align: left; margin-bottom: 18px;
+    }
+    .perk-item { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #e2e8f0; margin-bottom: 9px; }
+    .perk-item:last-child { margin-bottom: 0; }
+    .perk-check { color: #fbbf24; font-weight: bold; }
+
+    .id-chip {
+      width: 100%; max-width: 320px; background: rgba(15, 23, 42, 0.8);
+      border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 12px;
+      padding: 10px 14px; font-size: 12.5px; color: #cbd5e1; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .copy-tag { background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 6px; font-size: 11px; color: #fbbf24; cursor: pointer; }
+
+    .btn-gold {
+      width: 100%; max-width: 320px; background: var(--gold-grad); color: #090a0f;
+      border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800;
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.35); cursor: pointer; margin-bottom: 10px;
+      transition: transform 0.15s ease;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+    .btn-ghost {
+      width: 100%; max-width: 320px; background: rgba(255,255,255,0.06); color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.1); padding: 13px; border-radius: 14px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    /* ================= 2. KATALOG & HERO BANNER ================= */
+    .top-bar {
+      position: sticky; top: 0; z-index: 40; padding: 12px 16px;
+      background: rgba(9, 10, 15, 0.85); backdrop-filter: blur(12px);
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .logo-text { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
+    .vip-badge-top { background: var(--gold-grad); color: #000; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
+
+    .hero-box { padding: 14px 16px 6px; }
+    .hero-card {
+      position: relative; width: 100%; height: 220px; border-radius: 18px; overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.6); cursor: pointer;
+    }
+    .hero-card img { width: 100%; height: 100%; object-fit: cover; }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, #090a0f 5%, rgba(9,10,15,0.4) 55%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
+    }
+    .hero-tag { background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; width: fit-content; margin-bottom: 6px; }
+    .hero-title { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+    .hero-meta { font-size: 12px; color: #cbd5e1; margin-bottom: 10px; }
+    .hero-btn { background: #ffffff; color: #090a0f; border: none; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 800; width: fit-content; display: flex; align-items: center; gap: 6px; }
+
+    .section { padding: 16px 16px 4px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-title { font-size: 16px; font-weight: 700; color: #f8fafc; }
+    .carousel { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
     .carousel::-webkit-scrollbar { display: none; }
-    .card { flex: 0 0 115px; cursor: pointer; }
-    .poster-wrap { position: relative; width: 115px; height: 160px; border-radius: 8px; overflow: hidden; background: #222; }
+
+    .card { flex: 0 0 118px; cursor: pointer; transition: transform 0.2s; }
+    .card:active { transform: scale(0.96); }
+    .poster-wrap { position: relative; width: 118px; height: 168px; border-radius: 12px; overflow: hidden; background: var(--bg-card); box-shadow: 0 6px 16px rgba(0,0,0,0.4); }
     .poster-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .badge-views { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.65); padding: 2px 6px; border-radius: 10px; font-size: 10px; }
-    .badge-eps { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.9)); padding: 12px 6px 5px 6px; font-size: 10px; font-weight: 600; }
-    .card-title { margin-top: 6px; font-size: 12px; line-height: 1.3; color: #e0e0e0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .badge-views { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 600; }
+    .badge-eps { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.92)); padding: 16px 8px 6px; font-size: 10px; font-weight: 700; color: #f8fafc; }
+    .card-title { margin-top: 7px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #e2e8f0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    /* Navigasi Bawah */
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; background: #18181b; border-top: 1px solid #27272a; display: flex; justify-content: space-around; align-items: center; z-index: 50; }
-    .nav-item { display: flex; flex-direction: column; align-items: center; color: #8e8e93; font-size: 10px; gap: 4px; padding: 6px 10px; border-radius: 10px; cursor: pointer; }
-    .nav-item.active { background: #2563eb; color: #ffffff; font-weight: 600; }
+    /* ================= 3. TAB CARI & PROFIL ================= */
+    .search-box { padding: 16px; }
+    .search-input { width: 100%; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 13px 16px; border-radius: 12px; font-size: 14px; outline: none; margin-bottom: 16px; }
+    .grid-katalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .grid-katalog .card { flex: unset; width: 100%; }
+    .grid-katalog .poster-wrap { width: 100%; height: 155px; }
 
-    /* Layar Pemutar & Bottom Sheet Detail Episode */
-    .player-overlay { display: none; position: fixed; inset: 0; background: #0b0b0e; z-index: 100; flex-direction: column; }
+    .profile-box { padding: 24px 16px; text-align: center; }
+    .avatar-circle { width: 72px; height: 72px; border-radius: 50%; background: var(--gold-grad); color: #000; font-size: 28px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+
+    /* ================= 4. BOTTOM NAV GLASS ================= */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
+      background: rgba(15, 17, 26, 0.92); backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      display: flex; justify-content: space-around; align-items: center; z-index: 50;
+    }
+    .nav-item { display: flex; flex-direction: column; align-items: center; color: #64748b; font-size: 10.5px; font-weight: 600; gap: 4px; padding: 6px 14px; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+    .nav-item.active { color: #fbbf24; background: rgba(251, 191, 36, 0.1); }
+    .nav-icon { font-size: 18px; }
+
+    /* ================= 5. PEMUTAR VIDEO & EPISODE SHEET ================= */
+    .player-overlay { display: none; position: fixed; inset: 0; background: #000; z-index: 100; flex-direction: column; }
     .player-overlay.show { display: flex; }
-    .video-area { width: 100%; background: #000; position: relative; }
-    video { width: 100%; max-height: 38vh; display: block; background: #000; }
-    
-    .detail-sheet { flex: 1; background: #161822; border-top-left-radius: 18px; border-top-right-radius: 18px; padding: 16px; display: flex; flex-direction: column; overflow-y: auto; margin-top: -10px; z-index: 10; }
-    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .sheet-header h3 { font-size: 16px; font-weight: 700; }
-    .btn-close-circle { width: 28px; height: 28px; border-radius: 50%; background: #272a3a; border: none; color: #fff; font-size: 14px; cursor: pointer; }
+    video { width: 100%; max-height: 40vh; background: #000; }
+    .detail-sheet { flex: 1; background: #12141f; border-radius: 22px 22px 0 0; padding: 18px; overflow-y: auto; margin-top: -12px; z-index: 10; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .btn-close { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; color: #fff; font-size: 14px; cursor: pointer; }
+    .drama-meta-row { display: flex; gap: 14px; margin-bottom: 16px; }
+    .drama-meta-row img { width: 70px; height: 100px; border-radius: 10px; object-fit: cover; }
+    .genre-pill { display: inline-block; background: rgba(245, 158, 11, 0.18); color: #fbbf24; font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; margin: 6px 0; }
+    .tabs { display: flex; gap: 20px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 14px; }
+    .tab-btn { background: none; border: none; color: #64748b; font-size: 14px; font-weight: 700; padding-bottom: 8px; cursor: pointer; position: relative; }
+    .tab-btn.active { color: #fff; }
+.tab-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2.5px; background: #fbbf24; border-radius: 2px; }
+.eps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; }
+.eps-box { background: #1c1f2e; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.05); border-radius: 10px; height: 40px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; cursor: pointer; }
+.eps-box.playing { background: var(--gold-grad); color: #000; border: none; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    .drama-info { display: flex; gap: 12px; margin-bottom: 16px; }
-    .drama-info img { width: 68px; height: 96px; border-radius: 8px; object-fit: cover; }
-    .drama-meta h4 { font-size: 15px; margin-bottom: 6px; }
-    .genre-tag { display: inline-block; background: #423315; color: #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
-    .eps-progress { font-size: 12px; color: #9ca3af; }
 
-    .tabs { display: flex; gap: 18px; border-bottom: 1px solid #262938; margin-bottom: 14px; }
-    .tab-btn { background: none; border: none; color: #8e92a4; font-size: 14px; font-weight: 600; padding-bottom: 8px; cursor: pointer; position: relative; }
-    .tab-btn.active { color: #ffffff; }
-    .tab-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: #3b82f6; }
+✨ BIG DRAMA VIP
+👑
+Akses Eksklusif Member VIP
+Nikmati ribuan episode drama pilihan tanpa batas dengan berlangganan VIP.
+✓ Buka semua drama & episode terkunci
+✓ Streaming cepat kualitas HD
+✓ Update serial terbaru setiap hari
+ID Akun: -
+Salin ID
+👑 Upgrade ke VIP Sekarang
+🔄 Cek Ulang Status Akun
+🎬
+Menyiapkan bioskop VIP Anda...
+🎬 BIG DRAMA
+👑 VIP AKTIF
+V
+Member VIP
+ID Telegram: -
+👑 Status Langganan: VIP AKTIF
+🎬 Akses Katalog: Semua Drama Terbuka
 
-    .eps-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .eps-box { background: #232634; color: #e5e7eb; border: 1px solid transparent; border-radius: 8px; height: 38px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .eps-box.playing { border-color: #3b82f6; background: #1e3a8a; color: #fff; }
-  </style>
-</head>
-<body>
+➕ Perpanjang Masa Aktif VIP
+🎬Katalog
+🔍Cari
+👑Akun VIP
 
-  <!-- LAYAR PERINGATAN JIKA BELUM VIP -->
-  <div id="vipLockScreen" class="vip-lock-screen">
-    <div class="lock-icon">🔒</div>
-    <div class="lock-title">Akses Khusus Member VIP</div>
-    <div class="lock-desc">
-      Maaf, Anda belum berlangganan VIP. Silakan upgrade ke akun VIP terlebih dahulu untuk membuka katalog dan menonton semua video.
-    </div>
-    <div class="id-box">
-      ID Telegram Anda: <strong id="displayUserId">-</strong>
-    </div>
-    <button class="btn-vip-buy" onclick="daftarVip()">👑 Daftar / Beli VIP Sekarang</button>
-    <button class="btn-reload" onclick="location.reload()">🔄 Cek Ulang Status VIP</button>
-  </div>
+Detail & Episode
+✕
 
-  <!-- LOADING SCREEN -->
-  <div id="loadingScreen" style="text-align:center; padding: 60px 20px; color: #9ca3af; font-size: 14px;">
-    ⏳ Memeriksa akses & memuat katalog...
-  </div>
 
-  <!-- KONTEN KATALOG UTAMA -->
-  <div id="mainApp" style="display:none;">
-    <div id="app-content"></div>
 
-    <div class="bottom-nav">
-      <div class="nav-item" onclick="switchNav(this)"><span>🏠</span>Beranda</div>
-      <div class="nav-item active" onclick="switchNav(this)"><span>🎬</span>Katalog</div>
-      <div class="nav-item" onclick="switchNav(this)"><span>🔍</span>Cari</div>
-      <div class="nav-item" onclick="showProfile()"><span>👑</span>VIP Aktif</div>
-      <div class="nav-item" onclick="showProfile()"><span>👤</span>Profil</div>
-    </div>
-  </div>
 
-  <!-- OVERLAY PEMUTAR & DETAIL EPISODE -->
-  <div id="playerOverlay" class="player-overlay">
-    <div class="video-area">
-      <video id="videoPlayer" controls autoplay playsinline controlsList="nodownload"></video>
-    </div>
-    <div class="detail-sheet">
-      <div class="sheet-header">
-        <h3>Detail & Episode</h3>
-        <button class="btn-close-circle" onclick="closeDetail()">✕</button>
-      </div>
-      <div class="drama-info">
-        <img id="sheetPoster" src="" alt="">
-        <div class="drama-meta">
-          <h4 id="sheetTitle">Judul Drama</h4>
-          <div id="sheetGenre" class="genre-tag">DRAMA</div>
-          <div id="sheetProgress" class="eps-progress">0 Episode</div>
-        </div>
-      </div>
-      <div class="tabs">
-        <button id="tabDescBtn" class="tab-btn" onclick="switchSheetTab('desc')">Deskripsi</button>
-        <button id="tabEpsBtn" class="tab-btn active" onclick="switchSheetTab('eps')">Episode</button>
-      </div>
-      <div id="sheetDescContent" style="display:none; font-size: 13px; color: #cbd5e1; line-height: 1.5;"></div>
-      <div id="sheetEpsGrid" class="eps-grid"></div>
-    </div>
-  </div>
+Judul Drama
+DRAMA
+0 Episode
 
-  <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycby6_UeW7DJUmuWCGOhjD7eZTFrnRSQChsbMt5fyJPWztrHWRd8GBYc6F0qsNQwhbpp9/exec";
-    const BOT_USERNAME = "bigdramaz_bot";
 
-    const tg = window.Telegram.WebApp;
-    tg.ready();
-    tg.expand();
-    if (tg.disableVerticalSwipes) {
-      tg.disableVerticalSwipes();
-    }
 
-    const user = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "", first_name: "Tamu" };
-    document.getElementById("displayUserId").textContent = user.id || "Tidak terdeteksi";
+Episode
+Sinopsis
 
-    let currentDrama = null;
 
-    fetch(API_URL + "?userId=" + encodeURIComponent(user.id))
-      .then(function(response) { return response.json(); })
-      .then(function(data) {
-        document.getElementById("loadingScreen").style.display = "none";
 
-        if (!data || !data.isVip) {
-          document.getElementById("vipLockScreen").classList.add("show");
-          return;
-        }
 
-        document.getElementById("mainApp").style.display = "block";
-        renderKatalog(data.dramas || []);
+const API_URL = "google.com";
+const BOT_USERNAME = "bigdramaz_bot";
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+if (tg.setHeaderColor) tg.setHeaderColor("#090a0f");
+if (tg.setBackgroundColor) tg.setBackgroundColor("#090a0f");
+if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+const user = (tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : { id: "", first_name: "Member" };
+document.getElementById("displayUserId").textContent = user.id || "Tidak terdeteksi";
+document.getElementById("profName").textContent = user.first_name || "Member VIP";
+document.getElementById("profId").textContent = user.id || "-";
+document.getElementById("profAvatar").textContent = (user.first_name || "V").charAt(0).toUpperCase();
+let allDramas = [];
+let currentDrama = null;
+fetch(API_URL + "?userId=" + encodeURIComponent(user.id))
+.then(r => r.json())
+.then(data => {
+document.getElementById("loadingScreen").style.display = "none";
+if (!data || !data.isVip) {
+document.getElementById("vipLockScreen").classList.add("show");
+return;
+}
+allDramas = data.dramas || [];
+document.getElementById("mainApp").style.display = "block";
+renderHero(allDramas[0]);
+renderKatalog(allDramas);
+renderSearchGrid(allDramas);
+const urlParams = new URLSearchParams(window.location.search);
+const startCode = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get("id") || "";
+if (startCode && startCode !== "home") {
+const target = allDramas.find(d => String(d.kode || d.id).toLowerCase() === String(startCode).toLowerCase());
+if (target) openDramaDetail(target);
+}
+})
+.catch(() => {
+document.getElementById("loadingScreen").innerHTML = "⚠️ Gagal memuat server. Silakan muat ulang.";
+});
+function renderHero(d) {
+if (!d) return;
+const total = (d.episodes && d.episodes.length) || d.total_ep || 0;
+document.getElementById("heroContainer").innerHTML =  <div class="hero-card" onclick='openDramaDetail(${JSON.stringify(d).replace(/'/g, "&#39;")})'> <img src="${d.poster}" alt="${d.judul}"> <div class="hero-overlay"> <div class="hero-tag">🔥 REKOMENDASI UTAMA</div> <div class="hero-title">${d.judul}</div> <div class="hero-meta">${total} Episode · 👁 ${d.views || 0} Tayangan</div> <div class="hero-btn">▶ Tonton Sekarang</div> </div> </div>;
+}
+function renderKatalog(dramas) {
+const container = document.getElementById("app-content");
+const grouped = {};
+dramas.forEach(d => {
+const kat = d.kategori || "Rilisan Terbaru";
+if (!grouped[kat]) grouped[kat] = [];
+grouped[kat].push(d);
+});
+let html = "";
+Object.keys(grouped).forEach(kat => {
+html += <div class="section"><div class="section-head"><div class="section-title">${kat}</div></div><div class="carousel">;
+grouped[kat].forEach(d => {
+const total = (d.episodes && d.episodes.length) || d.total_ep || 0;
+const safeJson = JSON.stringify(d).replace(/'/g, "'");
+html +=  <div class="card" onclick='openDramaDetail(${safeJson})'> <div class="poster-wrap"> <img src="${d.poster}" alt="${d.judul}"> <div class="badge-views">👁 ${d.views || 0}</div> <div class="badge-eps">${total} EPS</div> </div> <div class="card-title">${d.judul}</div> </div>;
+});
+html += </div></div>;
+});
+container.innerHTML = html || 'Belum ada data drama.';
+}
+function renderSearchGrid(list) {
+const grid = document.getElementById("searchGrid");
+grid.innerHTML = list.map(d => {
+const total = (d.episodes && d.episodes.length) || d.total_ep || 0;
+const safeJson = JSON.stringify(d).replace(/'/g, "'");
+return  <div class="card" onclick='openDramaDetail(${safeJson})'> <div class="poster-wrap"> <img src="${d.poster}" alt="${d.judul}"> <div class="badge-eps">${total} EPS</div> </div> <div class="card-title">${d.judul}</div> </div>;
+}).join("");
+}
+function filterDrama() {
+const q = document.getElementById("searchInput").value.toLowerCase();
+renderSearchGrid(allDramas.filter(d => String(d.judul).toLowerCase().includes(q)));
+}
+function openDramaDetail(drama) {
+currentDrama = drama;
+document.getElementById("sheetPoster").src = drama.poster;
+document.getElementById("sheetTitle").textContent = drama.judul;
+document.getElementById("sheetGenre").textContent = drama.kategori || "DRAMA";
+document.getElementById("sheetDescContent").textContent = drama.sinopsis || drama.deskripsi || "Sinopsis belum tersedia.";
+switchSheetTab("eps");
+document.getElementById("playerOverlay").classList.add("show");
+if (drama.episodes && drama.episodes.length > 0) {
+selectEpisode(0);
+} else {
+document.getElementById("sheetProgress").textContent = "0 Episode";
+document.getElementById("sheetEpsGrid").innerHTML = 'Episode belum tersedia.';
+}
+}
+function selectEpisode(idx) {
+const ep = currentDrama.episodes[idx];
+const epNum = ep.ep || ep.nomor || (idx + 1);
+document.getElementById("sheetProgress").textContent = ${currentDrama.episodes.length} Episode · Sedang memutar Episode ${epNum};
+const v = document.getElementById("videoPlayer");
+v.src = ep.url || ep.videoUrl;
+v.play();
+document.getElementById("sheetEpsGrid").innerHTML = currentDrama.episodes.map((item, i) => {
+const num = item.ep || item.nomor || (i + 1);
+return <div class="eps-box ${i === idx ? 'playing' : ''}" onclick="selectEpisode(${i})">${num}</div>;
+}).join("");
+}
+function switchSheetTab(tab) {
+document.getElementById("tabEpsBtn").classList.toggle("active", tab === "eps");
+document.getElementById("tabDescBtn").classList.toggle("active", tab === "desc");
+document.getElementById("sheetEpsGrid").style.display = (tab === "eps") ? "grid" : "none";
+document.getElementById("sheetDescContent").style.display = (tab === "desc") ? "block" : "none";
+}
+function closeDetail() {
+const v = document.getElementById("videoPlayer");
+v.pause(); v.src = "";
+document.getElementById("playerOverlay").classList.remove("show");
+}
+function switchTab(tab, el) {
+document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+el.classList.add("active");
+document.getElementById("viewHome").style.display = (tab === "home") ? "block" : "none";
+document.getElementById("viewSearch").style.display = (tab === "search") ? "block" : "none";
+document.getElementById("viewProfile").style.display = (tab === "profile") ? "block" : "none";
+}
+function copyId() {
+if (user.id && navigator.clipboard) {
+navigator.clipboard.writeText(String(user.id));
+document.getElementById("copyStatus").textContent = "Tersalin ✓";
+}
+}
+function daftarVip() {
+tg.openTelegramLink("t.me" + BOT_USERNAME + "?start=daftar_vip");
+tg.close();
+}
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const startCode = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || urlParams.get("id") || "";
-        if (startCode && startCode !== "home") {
-          const target = (data.dramas || []).find(function(d) {
-            const dCode = d.kode || d.id || "";
-            return String(dCode).toLowerCase() === String(startCode).toLowerCase();
-          });
-          if (target) openDramaDetail(target);
-        }
-      })
-      .catch(function(err) {
-        document.getElementById("loadingScreen").textContent = "⚠️ Gagal terhubung ke server. Silakan muat ulang.";
-      });
-
-    function renderKatalog(dramas) {
-      const container = document.getElementById("app-content");
-      container.innerHTML = "";
-      
-      if (!dramas || dramas.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:40px;color:#888;">Belum ada data drama di database.</div>';
-        return;
-      }
-
-      const grouped = {};
-      dramas.forEach(function(d) {
-        const kat = d.kategori || "Rilisan Baru";
-        if (!grouped[kat]) grouped[kat] = [];
-        grouped[kat].push(d);
-      });
-
-      Object.keys(grouped).forEach(function(kategori) {
-        const sec = document.createElement("div");
-        sec.className = "section";
-        
-        const titleEl = document.createElement("div");
-        titleEl.className = "section-title";
-        titleEl.textContent = kategori;
-        sec.appendChild(titleEl);
-
-        const carousel = document.createElement("div");
-        carousel.className = "carousel";
-
-        grouped[kategori].forEach(function(d) {
-          const card = document.createElement("div");
-          card.className = "card";
-          card.onclick = function() { openDramaDetail(d); };
-
-          const wrap = document.createElement("div");
-          wrap.className = "poster-wrap";
-
-          const img = document.createElement("img");
-          img.src = d.poster || "";
-          img.alt = d.judul || "";
-          wrap.appendChild(img);
-
-          const views = document.createElement("div");
-          views.className = "badge-views";
-          views.textContent = "👁 " + (d.views || 0);
-          wrap.appendChild(views);
-
-          const totalEps = d.total_ep || (d.episodes ? d.episodes.length : 0);
-          const eps = document.createElement("div");
-          eps.className = "badge-eps";
-          eps.textContent = totalEps + " EPS";
-          wrap.appendChild(eps);
-
-          const cTitle = document.createElement("div");
-          cTitle.className = "card-title";
-          cTitle.textContent = d.judul || "Tanpa Judul";
-
-          card.appendChild(wrap);
-          card.appendChild(cTitle);
-          carousel.appendChild(card);
-        });
-
-        sec.appendChild(carousel);
-        container.appendChild(sec);
-      });
-    }
-
-    function openDramaDetail(drama) {
-      currentDrama = drama;
-      document.getElementById("sheetPoster").src = drama.poster || "";
-      document.getElementById("sheetTitle").textContent = drama.judul || "";
-      document.getElementById("sheetGenre").textContent = drama.genre || drama.kategori || "DRAMA";
-      document.getElementById("sheetDescContent").textContent = drama.sinopsis || drama.deskripsi || "Tidak ada deskripsi.";
-      
-      switchSheetTab("eps");
-      document.getElementById("playerOverlay").classList.add("show");
-
-      if (drama.episodes && drama.episodes.length > 0) {
-        selectEpisode(0);
-      } else {
-        document.getElementById("sheetProgress").textContent = "0 Episode";
-        document.getElementById("sheetEpsGrid").innerHTML = '<div style="grid-column:span 5; color:#888; font-size:12px;">Episode belum tersedia.</div>';
-      }
-    }
-
-    function selectEpisode(index) {
-      const ep = currentDrama.episodes[index];
-      const epNum = ep.ep || ep.nomor || (index + 1);
-      const vidUrl = ep.url || ep.videoUrl || "";
-      const totalEps = currentDrama.total_ep || currentDrama.episodes.length;
-
-      document.getElementById("sheetProgress").textContent = totalEps + " Episode · sedang di episode " + epNum;
-      const player = document.getElementById("videoPlayer");
-      player.src = vidUrl;
-      player.play();
-
-      const grid = document.getElementById("sheetEpsGrid");
-      grid.innerHTML = "";
-      currentDrama.episodes.forEach(function(item, idx) {
-        const box = document.createElement("div");
-        box.className = "eps-box" + (idx === index ? " playing" : "");
-        box.textContent = item.ep || item.nomor || (idx + 1);
-        box.onclick = function() { selectEpisode(idx); };
-        grid.appendChild(box);
-      });
-    }
-
-    function switchSheetTab(tab) {
-      document.getElementById("tabDescBtn").classList.toggle("active", tab === "desc");
-      document.getElementById("tabEpsBtn").classList.toggle("active", tab === "eps");
-      document.getElementById("sheetDescContent").style.display = (tab === "desc") ? "block" : "none";
-      document.getElementById("sheetEpsGrid").style.display = (tab === "eps") ? "grid" : "none";
-    }
-
-    function closeDetail() {
-      const player = document.getElementById("videoPlayer");
-      player.pause();
-      player.src = "";
-      document.getElementById("playerOverlay").classList.remove("show");
-    }
-
-    function daftarVip() {
-      tg.openTelegramLink("https://t.me/" + BOT_USERNAME + "?start=daftar_vip");
-      tg.close();
-    }
-
-    function showProfile() {
-      alert("Nama: " + user.first_name + "\nID Telegram: " + user.id + "\nStatus: VIP Aktif");
-    }
-
-    function switchNav(el) {
-      document.querySelectorAll(".nav-item").forEach(function(i) { i.classList.remove("active"); });
-      el.classList.add("active");
-    }
-  </script>
-</body>
-</html>
